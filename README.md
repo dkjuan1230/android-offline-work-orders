@@ -1,5 +1,7 @@
 # Offline work orders · Android
 
+[中文说明 · 离线工单与重复提交](#中文说明)
+
 A field technician completes a work order. The service records it, but the response never arrives. Can the phone retry without creating a second completion?
 
 Two installable apps reproduce the same failure. Both simulate the service locally with fictional data. No login or network is required.
@@ -58,3 +60,18 @@ On Windows use `gradlew.bat`. Four Kotlin tests and seven Java scenarios use in-
 ## 日本語
 
 作業完了の記録後に応答が届かなかった場合の再送処理を、2つのアプリで比較できます。Kotlin 版（background）は Room と WorkManager で自動再送し、Java 版（app）は SQLite を使って障害を手動で再現します。再送時も同じ操作 ID を使い、完了記録の重複を防ぎます。サーバーの処理は端末内で再現しており、実際の業務データは使いません。
+
+---
+
+## 中文说明
+
+维修人员点了“完成”，服务端已经登记，手机却没收到回执。这个项目用两款 Android 应用复现这种情况，观察重试时是否会多记一笔。两款应用都在本机模拟服务端，使用虚构数据，无需登录或联网。
+
+### 两种试法
+
+1. **自动重试**：运行 [background](background/src/main/java/demo/workshop/sync)，点击 **Complete and lose first reply**。首次尝试后回执增加一条，工单仍待确认。WorkManager 至少等待 10 秒后重试，实际时间取决于系统调度。最终应看到 **Synced**、两次尝试、仅一条新增回执。
+2. **手动重试**：运行 [app](app/src/main/java/demo/offline/orders)，创建工单，依次模拟断网和提交后丢失回执。关闭再打开应用，检查待确认记录能否保留，然后在线重试。
+
+两个版本都在第一次提交前保存 UUID，重试沿用原 ID。Kotlin 版使用 Room 和 WorkManager，Java 版使用 SQLite。模拟服务按 ID 去重。这里假设每张工单只完成一次，若允许多次编辑，需要为每次操作单独编号并定义冲突处理规则。
+
+使用 JDK 17、Gradle 8.11.1、Android SDK 35 和 Android 8.0 及以上设备。上方测试命令覆盖内存中的逻辑，数据库持久化、界面和后台调度还需要在设备上验证。
