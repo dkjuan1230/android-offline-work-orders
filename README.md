@@ -1,6 +1,8 @@
 # Offline work orders · Android
 
-[中文说明 · 离线工单与重复提交](#中文说明)
+[English](#english) · [日本語](#日本語) · [中文说明 · 离线工单与重复提交](#中文说明)
+
+## English
 
 A field technician completes a work order. The service records it, but the response never arrives. Can the phone retry without creating a second completion?
 
@@ -57,9 +59,19 @@ java -cp out DeliveryTest
 
 On Windows use `gradlew.bat`. Four Kotlin tests and seven Java scenarios use in-memory stores. The Android UI, persistence and WorkManager scheduling require separate device testing.
 
+---
+
 ## 日本語
 
 作業完了の記録後に応答が届かなかった場合の再送処理を、2つのアプリで比較できます。Kotlin 版（background）は Room と WorkManager で自動再送し、Java 版（app）は SQLite を使って障害を手動で再現します。再送時も同じ操作 ID を使い、完了記録の重複を防ぎます。サーバーの処理は端末内で再現しており、実際の業務データは使いません。
+
+### 再送を確認するには
+
+1. Kotlin 版で **Complete and lose first reply** を押します。初回の応答が失われ、端末では確認待ちになります。WorkManager の再試行まで最低10秒かかります。
+2. **Synced** に変わったら、試行回数が2回でも、受領記録の増加が1件だけであることを確認します。
+3. Java 版では通信断と応答の消失を手動で再現し、アプリを開き直してから再送します。
+
+JDK 17、Gradle 8.11.1、Android SDK 35、Android 8.0 以上を使用します。各作業の完了は1回と想定しています。複数回の編集を許す場合は、操作ごとの ID と競合時の処理が必要です。
 
 ---
 
